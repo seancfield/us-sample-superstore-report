@@ -15,7 +15,7 @@ that takes the analysis further than either tool.
 
 | # | Report | Power BI techniques showcased | Power BI | Tableau |
 |---|--------|-------------------------------|----------|---------|
-| 01 | Measure switching | Field parameters, calculated columns vs measures, dynamic conditional colouring | [Workbook](power-bi/01-measure-switching.pbix) | [View live](https://public.tableau.com/app/profile/fieldwerk/viz/DynamicUSSuperstoreDataDashboard/DynamicDashboard) |
+| 01 | Measure switching | Field parameters, calculated columns vs measures, dynamic conditional colouring | [Workbook](power-bi/dynamic_us_sample_superstore_report.pbix) | [View live](https://public.tableau.com/app/profile/fieldwerk/viz/DynamicUSSuperstoreDataDashboard/DynamicDashboard) |
 
 ## Report 01: Measure switching
 
@@ -24,7 +24,7 @@ built with a field parameter and a SWITCH measure that returns the selected
 metric. Includes the row-level calculated columns behind the aggregate
 measures, and the debugging of a composite-key limitation along the way.
 
-![Measure switching report](power-bi/01-measure-switching.png)
+![Measure switching report](power-bi/dynamic_us_sample_superstore_report.png)
 
 ## The app
 
@@ -65,6 +65,6 @@ runs in any browser at the link above.
 
 ## Repository structure
 
-- `power-bi/` — one workbook and screenshot per report, with its write up
+- `power-bi/` — one workbook and screenshot per report, with its writeup
 - `tableau/` — the original Tableau workbook
 - `app/` — the source of the interactive web app
