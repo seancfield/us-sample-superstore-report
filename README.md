@@ -8,7 +8,7 @@ that takes the analysis further than either tool.
 
 ## Live reports
 
-- Interactive web app: [fieldwerk.co.uk/superstore-us](https://fieldwerk.co.uk/superstore-us/)
+- Interactive web app: [superstore-us.fieldwerk.co.uk](http://superstore-us.fieldwerk.co.uk)
 - Tableau Public: [Dynamic US Superstore Dashboard](https://public.tableau.com/app/profile/fieldwerk/viz/DynamicUSSuperstoreDataDashboard/DynamicDashboard)
 
 ## Reports
@@ -31,7 +31,9 @@ measures, and the debugging of a composite-key limitation along the way.
 The web app rebuilds the Tableau dashboard's charts, user options and
 drill-down maps as a bespoke interactive site, written from scratch in
 HTML, CSS and JavaScript with the same data embedded. It is hosted
-independently and its source lives in the app folder.
+independently at
+[superstore-us.fieldwerk.co.uk](http://superstore-us.fieldwerk.co.uk),
+and its source lives in the app folder, with its own readme.
 
 ## Techniques
 
@@ -40,7 +42,8 @@ independently and its source lives in the app folder.
 - Field parameters and slicer-driven measure switching
 - Calculated columns versus measures, and when to use each
 - Conditional formatting driven by the selected measure
-- Implicit versus explicit aggregation
+- Bookmark-driven show and hide panels
+- Shape map visual with dynamic titles
 
 ### Tableau
 
@@ -59,7 +62,8 @@ independently and its source lives in the app folder.
 ## Opening the files
 
 The Power BI workbooks open in
-[Power BI Desktop](https://powerbi.microsoft.com/desktop), which is free.
+[Power BI Desktop](https://powerbi.microsoft.com/desktop), which is free,
+using the dataset in the `data/` folder.
 The Tableau workbook opens in the free Tableau Public Desktop app. The app
 runs in any browser at the link above.
 
@@ -67,4 +71,5 @@ runs in any browser at the link above.
 
 - `power-bi/` — one workbook and screenshot per report, with its writeup
 - `tableau/` — the original Tableau workbook
-- `app/` — the source of the interactive web app
+- `app/` — the source of the interactive web app, with its own readme
+- `data/` — the source dataset shared by all three tools
