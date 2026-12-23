@@ -23,8 +23,16 @@ A single visual whose measure, value and colour are all driven by one slicer,
 built with a field parameter and a SWITCH measure that returns the selected
 metric. Includes the row-level calculated columns behind the aggregate
 measures, and the debugging of a composite-key limitation along the way.
+Bookmark-driven buttons switch the page between a chart view and a map view,
+with a shape map coloured by the selected measure and its own dynamic title.
 
-![Measure switching report](power-bi/dynamic_us_sample_superstore_report.png)
+Chart view:
+
+![Measure switching report, chart view](power-bi/dynamic_us_sample_superstore_report_charts.png)
+
+Map view:
+
+![Measure switching report, map view](power-bi/dynamic_us_sample_superstore_report_map.png)
 
 ## The app
 
@@ -41,35 +49,4 @@ and its source lives in the app folder, with its own readme.
 
 - Field parameters and slicer-driven measure switching
 - Calculated columns versus measures, and when to use each
-- Conditional formatting driven by the selected measure
-- Bookmark-driven show and hide panels
-- Shape map visual with dynamic titles
-
-### Tableau
-
-- Parameter-driven selectors and measures
-- Dynamic zone visibility
-- Drill-down mapping with custom geocoding
-- Level-of-detail expressions
-
-### The app
-
-- Framework-free HTML, CSS and JavaScript
-- Data embedded in the page: no server, database or licence behind it
-- Selector controls replicating parameter behaviour
-- Self-hosted on own infrastructure
-
-## Opening the files
-
-The Power BI workbooks open in
-[Power BI Desktop](https://powerbi.microsoft.com/desktop), which is free,
-using the dataset in the `data/` folder.
-The Tableau workbook opens in the free Tableau Public Desktop app. The app
-runs in any browser at the link above.
-
-## Repository structure
-
-- `power-bi/` — one workbook and screenshot per report, with its writeup
-- `tableau/` — the original Tableau workbook
-- `app/` — the source of the interactive web app, with its own readme
-- `data/` — the source dataset shared by all three tools
+- Conditional formatting driven by the selected
