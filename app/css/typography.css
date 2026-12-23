@@ -1,0 +1,33 @@
+:root{
+  --type-size-sm: 11px;
+  --type-size-base: 12px;
+  --type-size-md: 13px;
+  --type-size-lg: 15px;
+  --font-weight-normal: 400;
+  --font-weight-bold: 600;
+  --accent: #10c5b8;
+  --accent-dark: #127f77;
+  --text-primary: #131e1e;
+  --text-secondary: #5b7876;
+  --text-muted: #789693;
+  --white-100: rgba(255,255,255,1);
+  --white-80: rgba(255,255,255,0.8);
+  --white-70: rgba(255,255,255,0.7);
+  --white-60: rgba(255,255,255,0.6);
+  --white-45: rgba(255,255,255,0.45);
+  --white-30: rgba(255,255,255,0.3);
+  --bg-overlay-light: rgba(16,24,24,0.78);
+  --bg-tooltip: rgba(16,24,24,0.95);
+  --border-overlay: rgba(255,255,255,0.1);
+  --shadow-overlay: 0 5px 20px rgba(0,0,0,0.15);
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 15px;
+  --radius-circle: 999px;
+  --anim-fade-in: opacity 0.2s ease;
+  --anim-fade-out: opacity 0.15s ease;
+  --anim-panel-in: opacity 0.25s ease, max-height 0.25s ease;
+  --anim-panel-out: opacity 0.2s ease, max-height 0.2s ease;
+  --anim-bar-in: width 0.3s ease, height 0.3s ease;
+}

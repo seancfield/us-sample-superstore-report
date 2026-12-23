@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Sample Superstore Report</title>
+<link rel="stylesheet" href="lib/leaflet.min.css" />
+
+<script src="lib/leaflet.min.js"></script>
+<script src="data/orders.js"></script>
+<script src="data/geo.js"></script>
+<script src="data/basemap.js"></script>
+<script src="data/counties.js"></script>
+<script src="data/places.js"></script>
+<script src="data/physical.js"></script>
+
+
+<link rel="stylesheet" href="css/typography.css" />
+
+
+<link rel="stylesheet" href="css/dashboard.css" />
+
+</head>
+<body>
+<div class="canvas">
+  <div class="header"><span class="header-title">US Sample Superstore Report</span>
+    <div class="header-toggles">
+      <div class="theme-select-wrap"><select id="colour-theme-select" class="theme-select" aria-label="Display colour"><option value="teal" selected>Teal</option><option value="blue">Blue</option><option value="orange">Orange</option><option value="red">Red</option></select><span class="filter-dropdown-chevron"></span></div>
+      <label class="panel-theme-toggle" for="panel-theme-toggle" title="Toggle light / dark panels">
+        <input type="checkbox" id="panel-theme-toggle" aria-label="Toggle light / dark panels" />
+        <span class="panel-theme-toggle-track"><span class="panel-theme-toggle-thumb"></span></span>
+        <span class="panel-theme-toggle-text">Light panels</span>
+      </label>
+      <label class="panel-theme-toggle" for="dark-map-toggle" title="Toggle light / dark map">
+        <input type="checkbox" id="dark-map-toggle" aria-label="Toggle light / dark map" />
+        <span class="panel-theme-toggle-track"><span class="panel-theme-toggle-thumb"></span></span>
+        <span class="panel-theme-toggle-text">Dark map</span>
+      </label>
+    </div>
+  </div>
+  <div class="content"><div id="map"></div></div>
+
+  <!--
+  <div class="guideline guideline-25"></div>
+  <div class="guideline guideline-50"></div>
+  <div class="guideline guideline-75"></div>
+  -->
+
+  <div class="title_text" id="title-text">
+    <button class="pin-btn" id="pin-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#131e1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#131e1e" stroke="none"/></svg></button>
+    <div class="title-content">
+      <span class="title-main" id="title-main">The whole country, by State / Province</span>
+      <span class="title-sub" id="title-sub"></span>
+    </div>
+  </div>
+  <div class="postcode-panel" id="postcode-panel"><div class="postcode-panel-inner">
+    <span class="panel-heading-lg">Set catchment area</span>
+    <div class="input-section active" style="margin-bottom:8px">
+      <span class="postcode-panel-label">Drill level</span>
+      <div class="selector-wrap"><select class="content-select" id="drill-level-select" title="Select drill level">
+        <option value="1" selected>Country by State / Province</option>
+        <option value="2">State / Province by City</option>
+        <option value="3">City by Postal Code</option>
+        <option value="4">Postal Code Radius</option>
+      </select></div>
+    </div>
+    <div class="input-section" style="margin-bottom:8px">
+      <span class="postcode-panel-label">Primary display measure</span>
+      <div class="selector-wrap"><select class="content-select" id="map-measure-select" title="Select primary display measure">
+        <option value="4" selected>Sales Value</option>
+        <option value="2">Profit</option>
+        <option value="3">Quantity</option>
+        <option value="1">Discount</option>
+        <option value="5">Avg. Sales Value</option>
+        <option value="7">Number of Customers</option>
+        <option value="6">Number of Products</option>
+        <option value="8">Number of Orders</option>
+      </select></div>
+    </div>
+    <div class="radius-control">
+      <span class="radius-value" id="radius-value">250 mile radius of</span>
+      <input type="range" class="radius-slider" id="radius-slider" min="25" max="500" step="25" value="250" style="direction:rtl"/>
+    </div>
+    <div class="input-section active" id="postcode-section">
+      <span class="postcode-panel-label">Search for a state, city or postal code</span>
+      <div class="postcode-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="postcode-input" id="postcode-input" placeholder="e.g. California, Los Angeles or 90001" spellcheck="false" autocomplete="off"/>
+      </div>
+      <div class="postcode-results" id="postcode-results"></div>
+    </div>
+    <div class="input-section" id="latlng-section"><div class="latlng-inputs">
+      <div class="latlng-field"><label>Latitude</label><input type="text" id="lat-input" placeholder="e.g. 50.84290"/></div>
+      <div class="latlng-field"><label>Longitude</label><input type="text" id="lng-input" placeholder="e.g. -0.13130"/></div>
+      <button class="latlng-go-btn" id="latlng-go-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#131e1e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+    </div></div>
+    <div class="input-mode-toggle" style="margin-top:10px;margin-bottom:0;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06)">
+      <label class="input-mode-option"><input type="radio" name="input-mode" value="postcode" checked/><span>Search</span></label>
+      <label class="input-mode-option"><input type="radio" name="input-mode" value="latlng"/><span>Lat / Lng</span></label>
+    </div>
+    <div class="change-location-note" id="change-location-note">Click a map point to drill down one level; at level 4, clicking a point recentres the catchment</div>
+  </div></div>
+  <button class="settings-btn" id="settings-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+  <div class="content_selector" id="content-selector">
+    <span class="panel-heading-lg">Select content to display</span>
+    <div class="selector-wrap">
+      <select class="content-select" id="content-select">
+        <option value="map">Map only</option>
+        <option value="map-key" selected>Map and map key</option>
+        <option value="map-headlines">Map and headlines</option>
+        <option value="dynamic-bar-chart">Dynamic bar chart</option>
+        <option value="dynamic-column-chart">Dynamic column chart</option>
+        <option value="dynamic-data-matrix">Dynamic data matrix</option>
+        <option value="dynamic-scatter-plot">Dynamic scatter plot</option>
+        <option value="dynamic-summary-charts">Dynamic summary charts</option>
+        <option value="filters">Filters</option>
+      </select>
+    </div>
+  </div>
+  <div class="household-total-panel" id="household-total-panel">
+    <span class="household-total-label">Total number of order lines</span>
+    <span class="household-total-value" id="household-total-value">0</span>
+  </div>
+  <div class="bed-chart-panel" id="bed-chart-panel">
+    <span class="panel-heading" id="map-key-heading">Map key: Number of Bedrooms</span>
+    <div id="bed-chart"></div>
+    <div class="selector-wrap map-key-select">
+      <select class="content-select" id="map-key-select">
+        <option value="state" selected>State / Province</option>
+      </select>
+    </div>
+  </div>
+  <div class="headlines-panel" id="headlines-panel">
+    <div class="headlines-grid" id="headlines-grid">
+      <div class="headline-cell" id="hc-0"></div>
+      <div class="headline-cell" id="hc-1"></div>
+      <div class="headline-cell" id="hc-2"></div>
+      <div class="headline-cell" id="hc-3"></div>
+      <div class="headline-cell" id="hc-4"></div>
+      <div class="headline-cell" id="hc-5"></div>
+      <div class="headline-cell" id="hc-6"></div>
+      <div class="headline-cell" id="hc-7"></div>
+    </div>
+  </div>
+
+  <div class="dynamic-data-matrix-panel" id="dynamic-data-matrix-panel">
+    <div class="dynamic-matrix-header">
+      <button class="dynamic-matrix-settings-btn" id="dynamic-matrix-settings-btn" aria-label="Dynamic data matrix settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="dynamic-matrix-title" id="dynamic-matrix-title"></div>
+    </div>
+    <div class="dynamic-matrix-body">
+      <div class="dynamic-matrix-options" id="dynamic-matrix-options-panel">
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-matrix-measure-select">Measure</label><div class="selector-wrap"><select class="content-select" id="dynamic-matrix-measure-select" title="Select dynamic data matrix measure">
+          <option value="orders">Number of Order Lines</option>
+          <option value="sales" selected>Total Sales (USD)</option>
+          <option value="profit">Total Profit (USD)</option>
+          <option value="quantity">Total Quantity</option>
+          <option value="discount">Total Discount</option>
+          <option value="numOrders">Number of Orders</option>
+          <option value="numCustomers">Number of Customers</option>
+          <option value="avgSale">Average Sales Value (USD)</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-matrix-across-select">Columns / across</label><div class="selector-wrap"><select class="content-select" id="dynamic-matrix-across-select" title="Select dynamic data matrix dimension (across)">
+          <option value="category" selected>Category</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-matrix-down-select">Rows / down</label><div class="selector-wrap"><select class="content-select" id="dynamic-matrix-down-select" title="Select dynamic data matrix dimension (down)">
+          <option value="segment" selected>Segment</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+      </div>
+      <div class="dynamic-matrix-grid" id="dynamic-matrix-grid"></div>
+    </div>
+  </div>
+
+  <div class="dynamic-analysis-panel" id="dynamic-bar-chart-panel">
+    <div class="dynamic-matrix-header">
+      <button class="dynamic-matrix-settings-btn" id="dynamic-bar-settings-btn" aria-label="Dynamic bar chart settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="dynamic-matrix-title dynamic-bar-title" id="dynamic-bar-title"></div>
+    </div>
+    <div class="dynamic-matrix-body">
+      <div class="dynamic-matrix-options" id="dynamic-bar-options-panel">
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-bar-x-select">X axis (horizontal) measure</label><div class="selector-wrap"><select class="content-select" id="dynamic-bar-x-select" title="Select bar chart x axis measure">
+          <option value="orders">Number of Order Lines</option>
+          <option value="sales" selected>Total Sales (USD)</option>
+          <option value="profit">Total Profit (USD)</option>
+          <option value="quantity">Total Quantity</option>
+          <option value="discount">Total Discount</option>
+          <option value="numOrders">Number of Orders</option>
+          <option value="numCustomers">Number of Customers</option>
+          <option value="avgSale">Average Sales Value (USD)</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-bar-y-select">Y axis (vertical) dimension</label><div class="selector-wrap"><select class="content-select" id="dynamic-bar-y-select" title="Select bar chart y axis dimension">
+          <option value="category" selected>Category</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+      </div>
+      <div class="dynamic-bar-chart-wrap" id="dynamic-bar-chart-wrap"></div>
+    </div>
+  </div>
+
+  <div class="dynamic-analysis-panel" id="dynamic-column-chart-panel">
+    <div class="dynamic-matrix-header">
+      <button class="dynamic-matrix-settings-btn" id="dynamic-column-settings-btn" aria-label="Dynamic column chart settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="dynamic-matrix-title dynamic-column-title" id="dynamic-column-title"></div>
+    </div>
+    <div class="dynamic-matrix-body">
+      <div class="dynamic-matrix-options" id="dynamic-column-options-panel">
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-column-y-select">Y axis (vertical) measure</label><div class="selector-wrap"><select class="content-select" id="dynamic-column-y-select" title="Select column chart y axis measure">
+          <option value="orders">Number of Order Lines</option>
+          <option value="sales" selected>Total Sales (USD)</option>
+          <option value="profit">Total Profit (USD)</option>
+          <option value="quantity">Total Quantity</option>
+          <option value="discount">Total Discount</option>
+          <option value="numOrders">Number of Orders</option>
+          <option value="numCustomers">Number of Customers</option>
+          <option value="avgSale">Average Sales Value (USD)</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-column-x-select">X axis (horizontal) dimension</label><div class="selector-wrap"><select class="content-select" id="dynamic-column-x-select" title="Select column chart x axis dimension">
+          <option value="category" selected>Category</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-column-detail-select">Column detail dimension</label><div class="selector-wrap"><select class="content-select" id="dynamic-column-detail-select" title="Select column chart detail dimension">
+          <option value="category" selected>Category</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+      </div>
+      <div class="dynamic-column-chart-wrap" id="dynamic-column-chart-wrap"></div>
+    </div>
+  </div>
+
+  <div class="dynamic-analysis-panel" id="dynamic-scatter-plot-panel">
+    <div class="dynamic-matrix-header">
+      <button class="dynamic-matrix-settings-btn" id="dynamic-scatter-settings-btn" aria-label="Dynamic scatter plot settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="dynamic-matrix-title dynamic-scatter-title" id="dynamic-scatter-title"></div>
+    </div>
+    <div class="dynamic-matrix-body">
+      <div class="dynamic-matrix-options" id="dynamic-scatter-options-panel">
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-scatter-dimension-select">Scatter dimension</label><div class="selector-wrap"><select class="content-select" id="dynamic-scatter-dimension-select" title="Select scatter dimension">
+          <option value="category" selected>Category</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-scatter-x-select">X axis (horizontal) measure</label><div class="selector-wrap"><select class="content-select" id="dynamic-scatter-x-select" title="Select scatter x axis measure">
+          <option value="orders">Number of Order Lines</option>
+          <option value="sales" selected>Total Sales (USD)</option>
+          <option value="profit">Total Profit (USD)</option>
+          <option value="quantity">Total Quantity</option>
+          <option value="discount">Total Discount</option>
+          <option value="numOrders">Number of Orders</option>
+          <option value="numCustomers">Number of Customers</option>
+          <option value="avgSale">Average Sales Value (USD)</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-scatter-y-select">Y axis (vertical) measure</label><div class="selector-wrap"><select class="content-select" id="dynamic-scatter-y-select" title="Select scatter y axis measure">
+          <option value="orders">Number of Order Lines</option>
+          <option value="sales">Total Sales (USD)</option>
+          <option value="profit" selected>Total Profit (USD)</option>
+          <option value="quantity">Total Quantity</option>
+          <option value="discount">Total Discount</option>
+          <option value="numOrders">Number of Orders</option>
+          <option value="numCustomers">Number of Customers</option>
+          <option value="avgSale">Average Sales Value (USD)</option>
+        </select></div></div>
+        <div class="dynamic-matrix-option"><label class="dynamic-matrix-option-label" for="dynamic-scatter-size-select">Scatter point size measure</label><div class="selector-wrap"><select class="content-select" id="dynamic-scatter-size-select" title="Select scatter point size measure">
+          <option value="orders">Number of Order Lines</option>
+          <option value="sales" selected>Total Sales (USD)</option>
+          <option value="profit">Total Profit (USD)</option>
+          <option value="quantity">Total Quantity</option>
+          <option value="discount">Total Discount</option>
+          <option value="numOrders">Number of Orders</option>
+          <option value="numCustomers">Number of Customers</option>
+          <option value="avgSale">Average Sales Value (USD)</option>
+        </select></div></div>
+      </div>
+      <div class="dynamic-scatter-chart-wrap" id="dynamic-scatter-chart-wrap"></div>
+    </div>
+  </div>
+
+  <div class="dynamic-analysis-panel dynamic-summary-panel" id="dynamic-summary-charts-panel">
+    <div class="dynamic-summary-grid" id="dynamic-summary-grid">
+      <div class="dynamic-summary-column">
+        <div class="dynamic-summary-card"><div class="dynamic-summary-card-title" id="dynamic-summary-doughnut-title"></div><div class="dynamic-summary-chart-wrap" id="dynamic-summary-doughnut-wrap"></div><div class="dynamic-summary-selector selector-wrap"><select class="content-select dynamic-summary-dimension-select" id="dynamic-summary-doughnut-select" title="Select chart dimension">
+          <option value="category" selected>Category</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+        <div class="dynamic-summary-card"><div class="dynamic-summary-card-title" id="dynamic-summary-bar-title"></div><div class="dynamic-summary-chart-wrap" id="dynamic-summary-bar-wrap"></div><div class="dynamic-summary-selector selector-wrap"><select class="content-select dynamic-summary-dimension-select" id="dynamic-summary-bar-select" title="Select chart dimension">
+          <option value="subCategory" selected>Sub-Category</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+      </div>
+      <div class="dynamic-summary-column">
+        <div class="dynamic-summary-card"><div class="dynamic-summary-card-title" id="dynamic-summary-column1-title"></div><div class="dynamic-summary-chart-wrap" id="dynamic-summary-column1-wrap"></div><div class="dynamic-summary-selector selector-wrap"><select class="content-select dynamic-summary-dimension-select" id="dynamic-summary-column1-select" title="Select chart dimension">
+          <option value="segment" selected>Segment</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+        <div class="dynamic-summary-card"><div class="dynamic-summary-card-title" id="dynamic-summary-column2-title"></div><div class="dynamic-summary-chart-wrap" id="dynamic-summary-column2-wrap"></div><div class="dynamic-summary-selector selector-wrap"><select class="content-select dynamic-summary-dimension-select" id="dynamic-summary-column2-select" title="Select chart dimension">
+          <option value="orderMonth" selected>Order Date (Year-Month)</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+      </div>
+      <div class="dynamic-summary-column">
+        <div class="dynamic-summary-card dynamic-summary-card-full"><div class="dynamic-summary-card-title" id="dynamic-summary-treemap-title"></div><div class="dynamic-summary-chart-wrap" id="dynamic-summary-treemap-wrap"></div><div class="dynamic-summary-selector selector-wrap"><select class="content-select dynamic-summary-dimension-select" id="dynamic-summary-treemap-select" title="Select chart dimension">
+          <option value="state" selected>State / Province</option>
+          <option value="subCategory">Sub-Category</option>
+          <option value="segment">Segment</option>
+          <option value="state">State / Province</option>
+          <option value="city">City</option>
+          <option value="orderMonth">Order Date (Year-Month)</option>
+          <option value="productName">Product Name</option>
+        </select></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-panel" id="filters-panel">
+    <div class="dynamic-matrix-header">
+      <div class="dynamic-matrix-title">Filters</div>
+    </div>
+    <div class="filters-summary">
+      <span id="filters-summary-text">Showing all order lines in the current drill level</span>
+      <button type="button" class="filters-clear-btn" id="filters-clear-btn">Clear filters</button>
+    </div>
+    <div class="filters-body" id="filters-body"></div>
+  </div>
+
+  <div class="map-bottom-bar">
+    <div class="logo_element" id="logo-element">
+      <span class="logo-word">Field<strong>werk</strong></span>
+    </div>
+    <button type="button" class="info-btn" id="info-btn" aria-label="About this data: synthetic data notice" aria-haspopup="dialog">i</button>
+    <div class="map-ctrl-group">
+      <button type="button" class="map-ctrl" id="map-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="map-ctrl" id="map-zoom-out" aria-label="Zoom out">&minus;</button>
+    </div>
+    <button type="button" class="map-ctrl" id="map-home" aria-label="Reset view">&#8962;</button>
+  </div>
+  <div class="footer"><span class="footer-text">Built in 2026 by <a href="https://fieldwerk.co.uk" target="_blank" rel="noopener">Fieldwerk</a> using <a href="https://thaura.ai" target="_blank" rel="noopener">thaura.ai</a></span><a class="footer-switch-link" href="https://superstore-uk.fieldwerk.co.uk" target="_blank" rel="noopener">Switch to the EU report</a></div>
+</div>
+
+<div class="synth-overlay" id="synth-overlay" role="dialog" aria-modal="true" aria-labelledby="synth-title" hidden>
+  <div class="synth-modal" id="synth-modal">
+    <div class="synth-head">
+      <span class="synth-badge">About this data</span>
+      <button type="button" class="synth-close" id="synth-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="synth-body">
+      <h2 id="synth-title">US Superstore sample data</h2>
+      <p class="synth-lead">This dashboard shows the <strong>US Superstore</strong> sample dataset, as packaged in the Tableau workbook it was built from. It is fictitious business data, widely used for teaching and demonstration. It does not describe a real retailer.</p>
+
+      <h3>What is in it</h3>
+      <p>6,893 order lines covering 3 categories, 17 sub-categories and around 1,800 products, ordered between 31 January 2021 and 30 January 2024. Each line carries the order and customer it belongs to, the segment (Consumer, Corporate or Home Office), the delivery geography (city, state / province and postal code), the product, and its sales, quantity, discount and profit.</p>
+
+      <h3>Geography</h3>
+      <p>The locations are mostly United States, with a small number of Canadian entries. Postcode coordinates come from the workbook's own extract; city and state / province points are the mean of their postcode coordinates. Around 300 order lines have no postcode coordinates and appear in the charts and tables but not on the map.</p>
+
+      <h3>Money figures</h3>
+      <p>Sales, profit and average sales value are in <strong>US dollars (USD)</strong>. Discount is stored in the source as a rate per order line (0 to 0.8); the "Total Discount" measure sums those rates as the original workbook did, so treat it as an indicative total rather than a dollar amount.</p>
+
+      <h3>How the numbers are worked out</h3>
+      <ul>
+        <li>Every figure on this page is computed in your browser from the order lines inside the current drill level and filters: nothing is pre-aggregated.</li>
+        <li>The drill levels narrow the data: country to state / province, state to city, city to postal code, and a radius catchment around a chosen postal code or coordinate.</li>
+        <li>The headline columns split the current view into four zones: radius quarters at level 4, or the top three geographic units plus all others at levels 1 to 3.</li>
+      </ul>
+    </div>
+    <div class="synth-foot"><button type="button" class="synth-ok" id="synth-ok">Close</button></div>
+  </div>
+</div>
+<script src="js/01-map-setup.js"></script>
+<script src="js/02-config-and-data.js"></script>
+<script src="js/03-filtering-and-catchment.js"></script>
+<script src="js/04-headlines-and-layout.js"></script>
+<script src="js/05-dynamic-summary-charts.js"></script>
+<script src="js/06-filter-panel-layout.js"></script>
+<script src="js/07-dynamic-matrix-and-charts.js"></script>
+<script src="js/08-map-key-summary.js"></script>
+<script src="js/09-events.js"></script>
+<script src="js/10-responsive-init.js"></script>
+<script src="js/11-synthetic-notice.js"></script>
+
+</body>
+</html>
